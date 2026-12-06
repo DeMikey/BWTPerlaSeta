@@ -9,6 +9,6 @@
     ],
     "parentRequirements": [],
     "childRequirements": [],
-    "implemented": [],
+    "implemented": ["{6FC7D3C4-3846-4C03-9F23-51F78DA5CD65}"],
     "prefix": "BWTPerla"
 }

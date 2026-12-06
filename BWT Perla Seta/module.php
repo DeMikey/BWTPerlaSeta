@@ -3,11 +3,13 @@
 declare(strict_types=1);
 	class BWTPerlaSeta extends IPSModule
 	{
+		// Create method: Initializes properties and registers a timer
 		public function Create()
 		{
 			//Never delete this line!
 			parent::Create();
 
+			// Register properties
 			$this->RegisterPropertyString("IPAddress", '0.0.0.0');
 			$this->RegisterPropertyString("Username", 'user');
 			$this->RegisterPropertyString("Password", '');
@@ -17,16 +19,21 @@ declare(strict_types=1);
 			$this->RegisterPropertyBoolean("YearlyData", false);
 			$this->RegisterPropertyBoolean("DebugLog", false);
 
-			// Timer
+				// Register a timer
 			$this->RegisterTimer("BWTPerla_UpdateTimer", 0, 'BWTPerla_Update($_IPS[\'TARGET\']);');
+
+			// HTML-SDK tile
+			$this->SetVisualizationType(1);
 		}
 
+		// Destroy method: Cleanup if necessary
 		public function Destroy()
 		{
 			//Never delete this line!
 			parent::Destroy();
 		}
 
+		// ApplyChanges method: Called after properties are changed
 		public function ApplyChanges()
 		{
 			//Never delete this line!
@@ -45,6 +52,7 @@ declare(strict_types=1);
 		}
 
 		#================================================================================================
+		// Update method: Fetches data and updates variables
 		public function Update() {
 		#================================================================================================
 		
@@ -60,59 +68,58 @@ declare(strict_types=1);
 			$data = $this->SendHTTPCommand('GetCurrentData');
 			$this->log('Empfangene Daten:');
 			if ($data == false) {
-				IPS_SemaphoreLeave($semaphore);
-				$this->log('Update - Keine Daten empfangen');
-				$this->log('Update - Semaphore leaved');
-				return false;
+			IPS_SemaphoreLeave($semaphore);
+			$this->log('Update - Keine Daten empfangen');
+			$this->log('Update - Semaphore leaved');
+			return false;
 			} else {
-				// set values to variables
+			// set values to variables
+			if ($this->ReadPropertyBoolean("DebugLog")) {
 				$this->log(print_r($data, true));
-				$this->log(print_r(array_keys($data),true));
+				$this->log(print_r(array_keys($data), true));
+			}
 		
 				//--- Identification
-				if ($data['ActiveErrorIDs'] === "") {
-					$this->SetValue("ActiveErrorIDs", 0);
-				} else {
-					$this->SetValue("ActiveErrorIDs", $data['ActiveErrorIDs']);
-				}
-				$this->SetValue("BlendedWaterSinceSetup_l", $data['BlendedWaterSinceSetup_l']);
+			$this->SetValue("ActiveErrorIDs", (int)($data['ActiveErrorIDs'] ?? 0));
+			$this->SetValue("BlendedWaterSinceSetup_l", (int)($data['BlendedWaterSinceSetup_l'] ?? 0));
 	
-				$this->SetValue("CapacityColumn1_ml_dH", $data['CapacityColumn1_ml_dH']);
-				$this->SetValue("CapacityColumn2_ml_dH", $data['CapacityColumn2_ml_dH']);
-				$this->SetValue("CurrentFlowrate_l_h", $data['CurrentFlowrate_l_h']);
-				$this->SetValue("DosingSinceSetup_ml", $data['DosingSinceSetup_ml']);
-				$this->SetValue("FirmwareVersion", $data['FirmwareVersion']);
-				$this->SetValue("HardnessIN_CaCO3", $data['HardnessIN_CaCO3']);
-				$this->SetValue("HardnessIN_dH", $data['HardnessIN_dH']);
-				$this->SetValue("HardnessIN_fH", $data['HardnessIN_fH']);
-				$this->SetValue("HardnessIN_mmol_l", $data['HardnessIN_mmol_l']);
-				$this->SetValue("HardnessOUT_CaCO3", $data['HardnessOUT_CaCO3']);
-				$this->SetValue("HardnessOUT_dH", $data['HardnessOUT_dH']);
-				$this->SetValue("HardnessOUT_fH", $data['HardnessOUT_fH']);
-				$this->SetValue("HardnessOUT_mmol_l", $data['HardnessOUT_mmol_l']);
-				$this->SetValue("HolidayModeStartTime", $data['HolidayModeStartTime']);
-				$this->SetValue("LastRegenerationColumn1", strtotime($data['LastRegenerationColumn1']));
-				$this->SetValue("LastRegenerationColumn2", strtotime($data['LastRegenerationColumn2']));
-				$this->SetValue("LastServiceCustomer", strtotime($data['LastServiceCustomer']));
-				$this->SetValue("LastServiceTechnican", strtotime($data['LastServiceTechnican']));
-				$this->SetValue("OutOfService", $data['OutOfService']);
-				$this->SetValue("RegenerationCounterColumn1", $data['RegenerationCounterColumn1']);
-				$this->SetValue("RegenerationCounterColumn2", $data['RegenerationCounterColumn2']);
-				$this->SetValue("RegenerationCountSinceSetup", $data['RegenerationCountSinceSetup']);
-				$this->SetValue("RegenerativLevel", $data['RegenerativLevel']);
-				$this->SetValue("RegenerativRemainingDays", $data['RegenerativRemainingDays']);
-				$this->SetValue("RegenerativSinceSetup_g", $data['RegenerativSinceSetup_g']);
-				$this->SetValue("ShowError", $data['ShowError']);
-				$this->SetValue("WaterTreatedCurrentDay_l", $data['WaterTreatedCurrentDay_l']);
-				$this->SetValue("WaterTreatedCurrentMonth_l", $data['WaterTreatedCurrentMonth_l']);
-				$this->SetValue("WaterTreatedCurrentYear_l", $data['WaterTreatedCurrentYear_l']);
+			$this->SetValue("CapacityColumn1_ml_dH", (int)($data['CapacityColumn1_ml_dH'] ?? 0));
+			$this->SetValue("CapacityColumn2_ml_dH", (int)($data['CapacityColumn2_ml_dH'] ?? 0));
+			$this->SetValue("CurrentFlowrate_l_h", (int)($data['CurrentFlowrate_l_h'] ?? 0));
+			$this->SetValue("DosingSinceSetup_ml", (int)($data['DosingSinceSetup_ml'] ?? 0));
+			$this->SetValue("FirmwareVersion", (string)($data['FirmwareVersion'] ?? ''));
+			$this->SetValue("HardnessIN_CaCO3", (int)($data['HardnessIN_CaCO3'] ?? 0));
+			$this->SetValue("HardnessIN_dH", (int)($data['HardnessIN_dH'] ?? 0));
+			$this->SetValue("HardnessIN_fH", (int)($data['HardnessIN_fH'] ?? 0));
+			$this->SetValue("HardnessIN_mmol_l", (int)($data['HardnessIN_mmol_l'] ?? 0));
+			$this->SetValue("HardnessOUT_CaCO3", (int)($data['HardnessOUT_CaCO3'] ?? 0));
+			$this->SetValue("HardnessOUT_dH", (int)($data['HardnessOUT_dH'] ?? 0));
+			$this->SetValue("HardnessOUT_fH", (int)($data['HardnessOUT_fH'] ?? 0));
+			$this->SetValue("HardnessOUT_mmol_l", (int)($data['HardnessOUT_mmol_l'] ?? 0));
+			$this->SetValue("HolidayModeStartTime", (int)($data['HolidayModeStartTime'] ?? 0));
+			$this->SetValue("LastRegenerationColumn1", (int)(strtotime($data['LastRegenerationColumn1'] ?? '') ?: 0));
+			$this->SetValue("LastRegenerationColumn2", (int)(strtotime($data['LastRegenerationColumn2'] ?? '') ?: 0));
+			$this->SetValue("LastServiceCustomer", (int)(strtotime($data['LastServiceCustomer'] ?? '') ?: 0));
+			$this->SetValue("LastServiceTechnican", (int)(strtotime($data['LastServiceTechnican'] ?? '') ?: 0));
+			$this->SetValue("OutOfService", (bool)($data['OutOfService'] ?? false));
+			$this->SetValue("RegenerationCounterColumn1", (int)($data['RegenerationCounterColumn1'] ?? 0));
+			$this->SetValue("RegenerationCounterColumn2", (int)($data['RegenerationCounterColumn2'] ?? 0));
+			$this->SetValue("RegenerationCountSinceSetup", (int)($data['RegenerationCountSinceSetup'] ?? 0));
+			$this->SetValue("RegenerativLevel", (int)($data['RegenerativLevel'] ?? 0));
+			$this->SetValue("RegenerativRemainingDays", (int)($data['RegenerativRemainingDays'] ?? 0));
+			$this->SetValue("RegenerativSinceSetup_g", (int)($data['RegenerativSinceSetup_g'] ?? 0));
+			$this->SetValue("ShowError", (bool)($data['ShowError'] ?? false));
+			$this->SetValue("WaterTreatedCurrentDay_l", (int)($data['WaterTreatedCurrentDay_l'] ?? 0));
+			$this->SetValue("WaterTreatedCurrentMonth_l", (int)($data['WaterTreatedCurrentMonth_l'] ?? 0));
+			$this->SetValue("WaterTreatedCurrentYear_l", (int)($data['WaterTreatedCurrentYear_l'] ?? 0));
+			$this->PushVisualization();
 			}
 			// Get Daily Data
 			if ($this->ReadPropertyBoolean("DailyData")) {
 				$data = $this->SendHTTPCommand('GetDailyData');
 				if ($data == false) {
 					IPS_SemaphoreLeave($semaphore);
-					$this->log('Update - Keine Tages Ststistik Daten empfangen');
+					$this->log('Update - Keine Tages Statistik Daten empfangen');
 					$this->log('Update - Semaphore leaved');
 					return false;
 				} else {
@@ -126,20 +133,20 @@ declare(strict_types=1);
 						}
 						$this->log("Daily key: " . $Hour .  "00_" . $Hour . "29_l");
 						if ($VarId = @IPS_GetObjectIDByIdent($Hour . "00" . $Hour . "29", $DailyParent)) {
-							SetValue($VarId, $data[$Hour .  "00_" . $Hour . "29_l"]);
+							SetValue($VarId, (int)($data[$Hour .  "00_" . $Hour . "29_l"] ?? 0));
 						}
 						if ($VarId = @IPS_GetObjectIDByIdent($Hour . "30" . $Hour . "59", $DailyParent)) {
-							SetValue($VarId, $data[$Hour .  "30_" . $Hour . "59_l"]);
+							SetValue($VarId, (int)($data[$Hour .  "30_" . $Hour . "59_l"] ?? 0));
 						}
 					}
 				}
 			}
+			// Get Monthly Data
 			if ($this->ReadPropertyBoolean("MonthlyData")) {
-				// Get Health Data
 				$data = $this->SendHTTPCommand('GetMonthlyData');
 				if ($data == false) {
 					IPS_SemaphoreLeave($semaphore);
-					$this->log('Update - Keine Monats Ststistik Daten empfangen');
+					$this->log('Update - Keine Monats Statistik Daten empfangen');
 					$this->log('Update - Semaphore leaved');
 					return false;
 				} else {
@@ -153,17 +160,17 @@ declare(strict_types=1);
 						}
 						$this->log("Montly key: " . "Day" . $Day . "_l");
 						if ($VarId = @IPS_GetObjectIDByIdent("Day" . $Day, $MontlyDataCategory)) {
-							SetValue($VarId, $data["Day" . $Day . "_l"]);
+							SetValue($VarId, (int)($data["Day" . $Day . "_l"] ?? 0));
 						}
 					}
 				}
 			}
+			// Get Yearly Data
 			if ($this->ReadPropertyBoolean("YearlyData")) {
-				// Get Health Data
 				$data = $this->SendHTTPCommand('GetYearlyData');
 				if ($data == false) {
 					IPS_SemaphoreLeave($semaphore);
-					$this->log('Update - Keine Jahres Ststistik Daten empfangen');
+					$this->log('Update - Keine Jahres Statistik Daten empfangen');
 					$this->log('Update - Semaphore leaved');
 					return false;
 				} else {
@@ -177,7 +184,7 @@ declare(strict_types=1);
 						}
 						$this->log("Montly key: " . "Month" . $Year . "_l");
 						if ($VarId = @IPS_GetObjectIDByIdent("Month" . $Year, $YearlyDataCategory)) {
-							SetValue($VarId, $data["Month" . $Year . "_l"]);
+							SetValue($VarId, (int)($data["Month" . $Year . "_l"] ?? 0));
 						}
 					}
 				}
@@ -188,13 +195,62 @@ declare(strict_types=1);
 	
 
 		#================================================================================================
+		// GetVisualizationTile: HTML-SDK tile, current state is embedded so the tile is complete when opened
+		public function GetVisualizationTile()
+		{
+			$html = file_get_contents(__DIR__ . '/module.html');
+			$image = 'data:image/png;base64,' . base64_encode(file_get_contents(__DIR__ . '/softener.png'));
+			$html = str_replace('__DEVICE_IMAGE__', $image, $html);
+			return str_replace('__INITIAL_STATE__', json_encode($this->BuildVisualizationState(), JSON_HEX_TAG | JSON_HEX_AMP), $html);
+		}
+
+		// PushVisualization: sends the current state to the open tile
+		private function PushVisualization()
+		{
+			$this->UpdateVisualizationValue(json_encode($this->BuildVisualizationState()));
+		}
+
+		private function BuildVisualizationState(): array
+		{
+			$errorCode = (int)$this->GetValue('ActiveErrorIDs');
+			return [
+				'hardness' => (int)$this->GetValue('HardnessIN_dH'),
+				'dailyLiters' => (int)$this->GetValue('WaterTreatedCurrentDay_l'),
+				'columns' => [
+					[
+						'lastRegeneration' => (int)$this->GetValue('LastRegenerationColumn1'),
+						'regenerations' => (int)$this->GetValue('RegenerationCounterColumn1'),
+					],
+					[
+						'lastRegeneration' => (int)$this->GetValue('LastRegenerationColumn2'),
+						'regenerations' => (int)$this->GetValue('RegenerationCounterColumn2'),
+					],
+				],
+				'error' => $errorCode > 0 ? $this->GetErrorText($errorCode) : '',
+			];
+		}
+
+		// Error text comes from the association names of the BWTPerla_ErrorCode profile
+		private function GetErrorText(int $code): string
+		{
+			$profile = IPS_GetVariableProfile('BWTPerla_ErrorCode');
+			foreach ($profile['Associations'] ?? [] as $association) {
+				if ((int)$association['Value'] === $code) {
+					return (string)$association['Name'];
+				}
+			}
+			return sprintf($this->Translate('Fehlercode %d'), $code);
+		}
+
+		#================================================================================================
+		// SendHTTPCommand method: Sends HTTP requests to the device
     	protected function SendHTTPCommand($command) {
         #================================================================================================
         	$IPAddress = trim($this->ReadPropertyString("IPAddress"));
         	$Username = trim($this->ReadPropertyString("Username"));
         	$Password = trim($this->ReadPropertyString("Password"));
         	$this->log('SendHTTPCommand - Begin');
-        	// check if IP is ocnfigured and valid
+        	// check if IP is configured and valid
         	if ($IPAddress == "0.0.0.0") {
             	$this->SetStatus(200); // no configuration done
             	return false;
@@ -214,43 +270,38 @@ declare(strict_types=1);
 					$URL = 'http://' . $IPAddress . ':8080/api/GetYearlyData';
 					break;
 				default:
-                	$URL = 'http://' . $IPAddress . ':8080/api//GetCurrentData';
+                	$URL = 'http://' . $IPAddress . ':8080/api/GetCurrentData';
                 	break;
         	}
-			try {
-				$ch = curl_init();
-				curl_setopt_array($ch, [
-					CURLOPT_URL => $URL,
-					CURLOPT_RETURNTRANSFER => true,
-					CURLOPT_HTTPAUTH => CURLAUTH_BASIC,
-					CURLOPT_USERPWD => $Username . ':' . $Password,
-					CURLOPT_TIMEOUT => 30,
-					CURLOPT_RETURNTRANSFER => 1,
-					CURLOPT_HEADER => 1
-				]);
-				curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-				$response = curl_exec($ch);
+			$ch = curl_init();
+			curl_setopt_array($ch, [
+				CURLOPT_URL => $URL,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_HTTPAUTH => CURLAUTH_BASIC,
+				CURLOPT_USERPWD => $Username . ':' . $Password,
+				CURLOPT_TIMEOUT => 30,
+				CURLOPT_HEADER => true
+			]);
+			$response = curl_exec($ch);
+			if ($response === false) {
+				$this->log('Http Request on error: ' . curl_error($ch));
 				curl_close($ch);
-				$this->log('Http Request finished');
-			} catch (Exception $e) {
-				curl_close($ch);
-				$this->log('Http Request on error');
-				$this->SetStatus(203); // no valid IP configured
-				return false;
-			};
-			if (curl_error($ch)) {
-				$this->log((curl_error($ch)));
 				$this->SetStatus(202); // No Device at IP
 				$this->log('SendHTTPCommand - End');
 				return false;
 			}
-			$this->log("Response: " . $response);
+			$this->log('Http Request finished');
 			$header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+			$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+			curl_close($ch);
 			$header = substr($response, 0, $header_size);
 			$body = substr($response, $header_size);
-			$this->log("Header: " . $header);
-			$this->log("Body: " . $body);
-			if (curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200) {
+			if ($this->ReadPropertyBoolean("DebugLog")) {
+				$this->log("Response: " . $response);
+				$this->log("Header: " . $header);
+				$this->log("Body: " . $body);
+			}
+			if ($httpCode === 200) {
 				$this->log("BWT Perla found");
 				$this->SetStatus(102); // BWT Perl found
 			} else {
@@ -258,10 +309,14 @@ declare(strict_types=1);
 				$this->SetStatus(202); // No Device at IP
 			}
         	$this->log('SendHTTPCommand - End');
-			return json_decode(utf8_encode($body), true, 1000, JSON_INVALID_UTF8_IGNORE);
+			if (!mb_check_encoding($body, 'UTF-8')) {
+				$body = mb_convert_encoding($body, 'UTF-8', 'ISO-8859-1');
+			}
+			return json_decode($body, true, 1000, JSON_INVALID_UTF8_IGNORE);
     	}
 
     	#================================================================================================
+		// log method: Logs messages if DebugLog is enabled
 		protected function log( string $text ) {
     	#================================================================================================
 		if ( $this->ReadPropertyBoolean("DebugLog") ) {
@@ -270,6 +325,7 @@ declare(strict_types=1);
     	}
 
 		#================================================================================================
+		// RegisterDailyStatisticVariables method: Registers daily statistic variables
 		protected function RegisterDailyStatisticVariables(int $Parent){
 		#================================================================================================
 			for ($i = 0; $i <= 23; $i++) {
@@ -279,15 +335,16 @@ declare(strict_types=1);
 					$Hour = $i;
 				}
 				if (!@IPS_GetObjectIDByIdent($Hour . "00" . $Hour . "29", $Parent)) {
-					IPS_SetParent($this->RegisterVariableInteger($Hour . "00" . $Hour . "29", $Hour . ":00-" . $Hour . ":29", "BWTPerla_Liter", 100 . $i), $Parent); 
+					IPS_SetParent($this->RegisterVariableInteger($Hour . "00" . $Hour . "29", $Hour . ":00-" . $Hour . ":29", "BWTPerla_Liter", (int)(100 . $i)), $Parent);
 				}
 				if (!@IPS_GetObjectIDByIdent($Hour . "30" . $Hour . "59", $Parent)) {
-					IPS_SetParent($this->RegisterVariableInteger($Hour . "30" . $Hour . "59", $Hour . ":30-" . $Hour . "-59", "BWTPerla_Liter", 100 . $i), $Parent); 
+					IPS_SetParent($this->RegisterVariableInteger($Hour . "30" . $Hour . "59", $Hour . ":30-" . $Hour . ":59", "BWTPerla_Liter", (int)(100 . $i)), $Parent);
 				}
 			}
 		}
 
 		#===============================================================================================
+		// UnregisterDailyStatisticVariables method: Unregisters daily statistic variables
 		protected function UnregisterDailyStatisticVariables(int $Parent) {
 		#===============================================================================================
 			for ($i = 0; $i <= 23; $i++) {
@@ -297,23 +354,16 @@ declare(strict_types=1);
 					$Hour = $i;
 				}
 				if ($VarId = @IPS_GetObjectIDByIdent($Hour . "00" . $Hour . "29", $Parent)) {
-					if ($Parent == $this->InstanceID) {
-						$this->UnregisterVariable($Hour . "00" . $Hour . "29");
-					} else {
-						IPS_DeleteVariable($VarId);
-					}
+					IPS_DeleteVariable($VarId);
 				}
 				if ($VarId = @IPS_GetObjectIDByIdent($Hour . "30" . $Hour . "59", $Parent)) {
-					if ($Parent == $this->InstanceID) {
-						$this->UnregisterVariable($Hour . "30" . $Hour . "59");
-					} else {
-						IPS_DeleteVariable($VarId);
-					}
+					IPS_DeleteVariable($VarId);
 				}
 			}
 		}
 
 		#================================================================================================
+		// RegisterMontlyStatisticVariables method: Registers monthly statistic variables
 		protected function RegisterMontlyStatisticVariables(int $Parent) {
 		#================================================================================================
 			for ($i = 1; $i <= 31; $i++) {
@@ -323,12 +373,13 @@ declare(strict_types=1);
 					$Day = $i;
 				}
 				if (!@IPS_GetObjectIDByIdent("Day" . $Day, $Parent)) {
-					IPS_SetParent($this->RegisterVariableInteger("Day" . $Day, $this->TRanslate("Day") . " " . $Day, "BWTPerla_Liter", 200 . $i), $Parent); 
+					IPS_SetParent($this->RegisterVariableInteger("Day" . $Day, $this->Translate("Day") . " " . $Day, "BWTPerla_Liter", (int)(200 . $i)), $Parent);
 				}
 			}
 		}
 
 		#===============================================================================================
+		// UnregisterMontlyStatisticVariables method: Unregisters monthly statistic variables
 		protected function UnregisterMontlyStatisticVariables(int $Parent) {
 		#===============================================================================================
 			for ($i = 1; $i <= 31; $i++) {
@@ -338,16 +389,13 @@ declare(strict_types=1);
 					$Day = $i;
 				}
 				if ($VarId = @IPS_GetObjectIDByIdent("Day" . $Day, $Parent)) {
-					if ($Parent == $this->InstanceID) {
-						$this->UnregisterVariable("Day" . $Day);
-					} else {
-						IPS_DeleteVariable($VarId);
-					}
+					IPS_DeleteVariable($VarId);
 				}
 			} 
 		}
 
 		#===============================================================================================
+		// RegisterYearlyStatisticVariables method: Registers yearly statistic variables
 		protected function RegisterYearlyStatisticVariables(int $Parent) {
 		#===============================================================================================
 			for ($i = 1; $i <= 12; $i++) {
@@ -357,12 +405,13 @@ declare(strict_types=1);
 					$Year = $i;
 				}
 				if (!@IPS_GetObjectIDByIdent("Month" . $Year, $Parent)) {
-					IPS_SetParent($this->RegisterVariableInteger("Month" . $Year, $this->Translate("Month") . " " . $Year, "BWTPerla_Liter", 300 . $i), $Parent); 
+					IPS_SetParent($this->RegisterVariableInteger("Month" . $Year, $this->Translate("Month") . " " . $Year, "BWTPerla_Liter", (int)(300 . $i)), $Parent);
 				}
 			}
 		}
 
 		#===============================================================================================
+		// UnregisterYearlyStatisticVariables method: Unregisters yearly statistic variables
 		protected function UnregisterYearlyStatisticVariables(int $Parent) {
 		#===============================================================================================
 			for ($i = 1; $i <= 12; $i++) {
@@ -372,11 +421,7 @@ declare(strict_types=1);
 					$Year = $i;
 				}
 				if ($VarId = @IPS_GetObjectIDByIdent("Month" . $Year, $Parent)) {
-					if ($Parent == $this->InstanceID) {
-						$this->UnregisterVariable("Month" . $Year);
-					} else {
-						IPS_DeleteVariable ($VarId);
-					} 
+					IPS_DeleteVariable($VarId);
 				}
 			} 
 		}
@@ -391,7 +436,6 @@ declare(strict_types=1);
 			$this->RegisterVariableInteger("HolidayModeStartTime", $this->Translate("HolidayModeStartTime"), "", 12 );
 			$this->RegisterVariableBoolean("OutOfService", $this->Translate("OutOfService"), "BWTPerla_Switch", 13 );
 			$this->RegisterVariableBoolean("ShowError", $this->Translate("ShowError"), "BWTPerla_Switch", 14 );
-#			$this->RegisterVariableString("LastServiceCustomer", $this->Translate("LastServiceCustomer"), "", 15);
 			$this->RegisterVariableInteger("LastServiceCustomer", $this->Translate("LastServiceCustomer"), "~UnixTimestamp", 15);
 			$this->RegisterVariableInteger("LastServiceTechnican", $this->Translate("LastServiceTechnican"), "~UnixTimestamp", 16);
 			$this->RegisterVariableInteger("BlendedWaterSinceSetup_l", $this->Translate("BlendedWaterSinceSetup_l"), "BWTPerla_Liter", 17 );
@@ -420,10 +464,13 @@ declare(strict_types=1);
 			$this->RegisterVariableInteger("WaterTreatedCurrentYear_l", $this->Translate("WaterTreatedCurrentYear_l"), "BWTPerla_Liter", 300);
 
 			//---- Variable für Archiv konfigurieren
-			$archiveID = IPS_GetInstanceListByModuleID('{43192F0B-135B-4CE7-A0A7-1475603F3060}')[0];
-			if (!AC_GetLoggingStatus ($archiveID, $this->GetIDForIdent("WaterTreatedCurrentDay_l"))) {
-				AC_SetLoggingStatus($archiveID, $this->GetIDForIdent("WaterTreatedCurrentDay_l"), true);
-				AC_SetAggregationType($archiveID, $this->GetIDForIdent("WaterTreatedCurrentDay_l"), 1);
+			$archiveIDs = IPS_GetInstanceListByModuleID('{43192F0B-135B-4CE7-A0A7-1475603F3060}');
+			if (count($archiveIDs) > 0) {
+				$archiveID = $archiveIDs[0];
+				if (!AC_GetLoggingStatus ($archiveID, $this->GetIDForIdent("WaterTreatedCurrentDay_l"))) {
+					AC_SetLoggingStatus($archiveID, $this->GetIDForIdent("WaterTreatedCurrentDay_l"), true);
+					AC_SetAggregationType($archiveID, $this->GetIDForIdent("WaterTreatedCurrentDay_l"), 1);
+				}
 			}
 
 			//---- Statistik
@@ -469,6 +516,7 @@ declare(strict_types=1);
 		}
 
     	#================================================================================================
+		// registerProfiles method: Registers variable profiles
 		protected function registerProfiles() {
     	#================================================================================================
 			// Generate Variable Profiles

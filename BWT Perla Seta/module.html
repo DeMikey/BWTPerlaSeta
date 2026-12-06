@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+	html, body { height: 100%; margin: 0; }
+	body {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		padding: 34px 8px 6px 8px;
+		font-family: sans-serif;
+		font-size: var(--font-size, 14px);
+		color: var(--content-color, #222);
+		background: var(--card-color, #fff);
+	}
+	.top { display: flex; gap: 8px; }
+	.box {
+		flex: 1;
+		border: 1px solid #ccc;
+		border-radius: 8px;
+		padding: 8px;
+		box-sizing: border-box;
+		text-align: center;
+	}
+	.label { font-size: .85em; opacity: .75; }
+	.value { font-size: 1.8em; font-weight: bold; margin-top: 4px; white-space: nowrap; }
+	.device { text-align: center; margin-top: 8px; }
+	.device img { height: 130px; }
+	.columns { display: flex; gap: 8px; margin-top: 8px; flex: 1; }
+	.column {
+		flex: 1;
+		border: 1px solid #ccc;
+		border-radius: 8px;
+		padding: 8px;
+		box-sizing: border-box;
+	}
+	.column h3 { margin: 0 0 6px 0; font-size: 1em; }
+	.line { display: flex; justify-content: space-between; gap: 6px; font-size: .9em; padding: 2px 0; }
+	.line span:last-child { font-weight: bold; text-align: right; }
+	#error {
+		display: none;
+		margin-top: 8px;
+		padding: 8px;
+		border-radius: 8px;
+		background: #c62828;
+		color: #fff;
+		font-weight: bold;
+		text-align: center;
+	}
+	#error.show { display: block; }
+</style>
+</head>
+<body>
+<div class="top">
+	<div class="box">
+		<div class="label">Härte Zulauf</div>
+		<div class="value" id="hardness"></div>
+	</div>
+	<div class="box">
+		<div class="label">Weichwasser heute</div>
+		<div class="value" id="daily"></div>
+	</div>
+</div>
+<div class="device"><img src="__DEVICE_IMAGE__" alt="BWT Perla Seta"></div>
+<div class="columns">
+	<div class="column">
+		<h3>Säule 1</h3>
+		<div class="line"><span>Letzte Regeneration</span><span id="col0-last"></span></div>
+		<div class="line"><span>Regenerationen</span><span id="col0-count"></span></div>
+	</div>
+	<div class="column">
+		<h3>Säule 2</h3>
+		<div class="line"><span>Letzte Regeneration</span><span id="col1-last"></span></div>
+		<div class="line"><span>Regenerationen</span><span id="col1-count"></span></div>
+	</div>
+</div>
+<div id="error"></div>
+<script>
+	const initialState = __INITIAL_STATE__;
+	const $ = id => document.getElementById(id);
+
+	function formatLiters(value) {
+		return Number(value).toLocaleString('de-DE') + ' l';
+	}
+
+	function formatDate(timestamp) {
+		if (!timestamp) {
+			return '–';
+		}
+		return new Date(timestamp * 1000).toLocaleString('de-DE', {
+			day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+		});
+	}
+
+	function render(s) {
+		$('hardness').textContent = s.hardness + ' °dH';
+		$('daily').textContent = formatLiters(s.dailyLiters);
+
+		s.columns.forEach((column, i) => {
+			$('col' + i + '-last').textContent = formatDate(column.lastRegeneration);
+			$('col' + i + '-count').textContent = column.regenerations;
+		});
+
+		const error = $('error');
+		error.textContent = s.error ? '⚠ ' + s.error : '';
+		error.classList.toggle('show', s.error !== '');
+	}
+
+	function handleMessage(data) {
+		render(typeof data === 'string' ? JSON.parse(data) : data);
+	}
+
+	render(initialState);
+</script>
+</body>
+</html>
