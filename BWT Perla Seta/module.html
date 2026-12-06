@@ -53,14 +53,11 @@
 		box-sizing: border-box;
 	}
 	.column h3 { margin: 0 0 4px 0; font-size: .85em; }
-	.line { display: flex; justify-content: space-between; gap: 6px; font-size: .75em; padding: 1px 0; }
-	.line span:last-child { font-weight: bold; text-align: right; }
+	.line { display: flex; flex-direction: column; font-size: .75em; padding: 1px 0; }
+	.line span:last-child { font-weight: bold; }
 	#error {
 		display: none;
-		margin-top: 8px;
-		padding: 8px;
-		border-radius: 8px;
-		background: #c62828;
+		margin-bottom: 5px;
 		color: #fff;
 		font-weight: bold;
 		text-align: center;
