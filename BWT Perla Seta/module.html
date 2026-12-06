@@ -14,18 +14,34 @@
 		color: var(--content-color, #222);
 		background: var(--card-color, #fff);
 	}
-	.top { display: flex; gap: 8px; }
+	.top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0 8px; align-items: center; }
 	.box {
-		flex: 1;
-		border: 1px solid #ccc;
-		border-radius: 8px;
-		padding: 4px 6px;
+		height: 84px;
 		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		background: #001a4d;
+		color: #fff;
+		border-radius: 16px;
 		text-align: center;
 	}
-	.label { font-size: .75em; opacity: .75; }
-	.value { font-size: 1.1em; font-weight: bold; margin-top: 2px; white-space: nowrap; }
-	.middle { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 8px; flex: 1; }
+	.label { font-size: .75em; opacity: .85; }
+	.value { font-size: 1.4em; font-weight: bold; margin-top: 2px; white-space: nowrap; }
+	.flow svg { width: 160px; height: 84px; display: block; overflow: visible; }
+	.flow .base { fill: none; stroke: #dcdcdc; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+	.flow .arrow { fill: #dcdcdc; }
+	.flow .water {
+		fill: none;
+		stroke: #2a8fd6;
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-dasharray: 6 10;
+		animation: flow 1s linear infinite;
+	}
+	@keyframes flow { to { stroke-dashoffset: -16; } }
+	.middle { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 0; flex: 1; }
 	.device img { display: block; height: 200px; margin: 0 auto; }
 	.column {
 		flex: 1;
@@ -55,6 +71,16 @@
 	<div class="box">
 		<div class="label">Härte Zulauf</div>
 		<div class="value" id="hardness"></div>
+	</div>
+	<div class="flow">
+		<svg viewBox="0 0 160 84">
+			<path class="base" d="M 0 42 H 62 Q 80 42 80 60 V 68"></path>
+			<path class="base" d="M 96 84 V 60 Q 96 42 114 42 H 146"></path>
+			<path class="water" d="M 0 42 H 62 Q 80 42 80 60 V 68"></path>
+			<path class="water" d="M 96 84 V 60 Q 96 42 114 42 H 146"></path>
+			<path class="arrow" d="M 72 66 H 88 L 80 78 Z"></path>
+			<path class="arrow" d="M 144 34 L 160 42 L 144 50 Z"></path>
+		</svg>
 	</div>
 	<div class="box">
 		<div class="label">Weichwasser heute</div>
