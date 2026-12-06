@@ -213,6 +213,7 @@ declare(strict_types=1);
 		private function BuildVisualizationState(): array
 		{
 			$errorCode = (int)$this->GetValue('ActiveErrorIDs');
+			$error = $errorCode > 0 ? $this->GetErrorInfo($errorCode) : ['text' => '', 'color' => '#c62828'];
 			return [
 				'hardness' => (int)$this->GetValue('HardnessIN_dH'),
 				'dailyLiters' => (int)$this->GetValue('WaterTreatedCurrentDay_l'),
@@ -226,20 +227,26 @@ declare(strict_types=1);
 						'regenerations' => (int)$this->GetValue('RegenerationCounterColumn2'),
 					],
 				],
-				'error' => $errorCode > 0 ? $this->GetErrorText($errorCode) : '',
+				'error' => $error['text'],
+				'errorColor' => $error['color'],
 			];
 		}
 
-		// Error text comes from the association names of the BWTPerla_ErrorCode profile
-		private function GetErrorText(int $code): string
+		// Text and color come from the BWTPerla_ErrorCode profile association (yellow warnings, red errors)
+		private function GetErrorInfo(int $code): array
 		{
+			$info = ['text' => sprintf($this->Translate('Fehlercode %d'), $code), 'color' => '#c62828'];
 			$profile = IPS_GetVariableProfile('BWTPerla_ErrorCode');
 			foreach ($profile['Associations'] ?? [] as $association) {
 				if ((int)$association['Value'] === $code) {
-					return (string)$association['Name'];
+					$info['text'] = (string)$association['Name'];
+					if ((int)$association['Color'] >= 0) {
+						$info['color'] = sprintf('#%06X', (int)$association['Color']);
+					}
+					break;
 				}
 			}
-			return sprintf($this->Translate('Fehlercode %d'), $code);
+			return $info;
 		}
 
 		#================================================================================================
